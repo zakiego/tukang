@@ -4,17 +4,21 @@ import { writeFileSync } from "node:fs"
 import { createElement as h } from "react"
 import { ImageResponse } from "next/og.js"
 
-// The T from app/icon.svg, drawn with boxes because ImageResponse has no SVG strokes.
-const bar = (u, x, y, w, hgt) =>
-  h("div", { style: { position: "absolute", left: x * u, top: y * u, width: w * u, height: hgt * u, background: "#e8b04a", borderRadius: 1.6 * u } })
+// The worker from app/icon.svg. Fills only, with the plate's border drawn as a
+// second rect, because ImageResponse has no SVG strokes.
+const GLYPH = "M9.99 17.2H22.01A6.4 6.4 0 1 1 9.99 17.2ZM9 13.4A7 7 0 0 1 13.7 6.79V13.4ZM14.9 13.4V6.49A7 7 0 0 1 17.1 6.49V13.4ZM18.3 13.4V6.79A7 7 0 0 1 23 13.4ZM7 12.6H25A1.4 1.4 0 0 1 25 15.4H7A1.4 1.4 0 0 1 7 12.6Z"
 
 async function png(size) {
-  const u = size / 32
   const mark = h(
     "div",
-    { style: { position: "relative", display: "flex", width: size, height: size, borderRadius: 7.5 * u, background: "#161718" } },
-    bar(u, 7.4, 9.4, 17.2, 3.2),
-    bar(u, 14.4, 9.4, 3.2, 15.2),
+    { style: { display: "flex", width: size, height: size } },
+    h(
+      "svg",
+      { width: size, height: size, viewBox: "0 0 32 32" },
+      h("rect", { width: 32, height: 32, rx: 8, fill: "#2a2c31" }),
+      h("rect", { x: 1, y: 1, width: 30, height: 30, rx: 7, fill: "#161718" }),
+      h("path", { d: GLYPH, fill: "#e8b04a" }),
+    ),
   )
   const res = new ImageResponse(mark, { width: size, height: size })
   return Buffer.from(await res.arrayBuffer())

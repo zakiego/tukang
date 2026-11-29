@@ -18,27 +18,17 @@ async function font(file: string) {
   return readFile(join(process.cwd(), "assets/fonts", file))
 }
 
-// The T from app/icon.svg, drawn with boxes because ImageResponse has no SVG strokes.
+// The worker from app/icon.svg. Fills only, with the plate's border drawn as a
+// second rect, because ImageResponse has no SVG strokes.
+const GLYPH = "M9.99 17.2H22.01A6.4 6.4 0 1 1 9.99 17.2ZM9 13.4A7 7 0 0 1 13.7 6.79V13.4ZM14.9 13.4V6.49A7 7 0 0 1 17.1 6.49V13.4ZM18.3 13.4V6.79A7 7 0 0 1 23 13.4ZM7 12.6H25A1.4 1.4 0 0 1 25 15.4H7A1.4 1.4 0 0 1 7 12.6Z"
+
 function Mark({ size }: { size: number }) {
-  const u = size / 32
-  const bar = (x: number, y: number, w: number, h: number) => (
-    <div style={{ position: "absolute", left: x * u, top: y * u, width: w * u, height: h * u, background: AMBER, borderRadius: 1.6 * u }} />
-  )
   return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        width: size,
-        height: size,
-        borderRadius: 7.5 * u,
-        background: "#161718",
-        border: `${Math.max(1, u)}px solid #2a2c31`,
-      }}
-    >
-      {bar(7.4, 9.4, 17.2, 3.2)}
-      {bar(14.4, 9.4, 3.2, 15.2)}
-    </div>
+    <svg width={size} height={size} viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="#2a2c31" />
+      <rect x="1" y="1" width="30" height="30" rx="7" fill="#161718" />
+      <path d={GLYPH} fill={AMBER} />
+    </svg>
   )
 }
 
