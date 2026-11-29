@@ -1,0 +1,47 @@
+# Run Tukang on one Docker host. Quick start (README.md):
+#
+#   printf '%s' "<token>" > github-token && chmod 600 github-token
+#   TUKANG_REPOS=you/your-repo docker compose up -d --build
+#
+# Then open http://127.0.0.1:8080 for the dashboard.
+services:
+  tukang:
+    build:
+      context: .
+      args:
+        VERSION: ${TUKANG_VERSION:-0.0.0-dev}
+    image: tukang:latest
+    # The Docker socket is root's. Job containers still run as the runner user.
+    user: root
+    restart: unless-stopped
+    environment:
+      TUKANG_REPOS: ${TUKANG_REPOS:-}
+      TUKANG_GITHUB_TOKEN_FILE: /run/secrets/github_token
+      TUKANG_LABEL: ${TUKANG_LABEL:-tukang}
+      TUKANG_MAX_JOBS: ${TUKANG_MAX_JOBS:-2}
+      TUKANG_JOB_MEMORY: ${TUKANG_JOB_MEMORY:-4g}
+      TUKANG_PASSWORD: ${TUKANG_PASSWORD:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - tukang_data:/data
+    secrets:
+      - github_token
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "tukang", "health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  tukang_data:
+
+secrets:
+  github_token:
+    file: ./github-token

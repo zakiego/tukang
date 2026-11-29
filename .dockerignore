@@ -1,0 +1,8 @@
+# Only apps/server goes into the image (Dockerfile).
+.git
+node_modules
+**/node_modules
+apps/site
+docs
+github-token
+*.md
