@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in Tukang doesn't work the way the docs say it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Don't open an issue. See SECURITY.md for how to report it privately.
+        Remove your token from anything you paste below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps, commands or requests that shows the problem.
+      placeholder: |
+        The workflow's runs-on line, your TUKANG_* settings (without the token or password) and what you did.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`tukang version` output, or the footer of the dashboard"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Runner or polling
+        - Gate
+        - Dashboard
+        - Self-hosting
+        - Docs or site
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker logs` lines from tukang serve, plus the host OS, architecture and Docker version"
+      render: text
