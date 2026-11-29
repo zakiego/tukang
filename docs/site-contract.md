@@ -32,7 +32,7 @@ The section order is the one in `docs/style/ui.md`. For Tukang:
 
 Follows `docs/style/ui.md`. Specific to Tukang:
 
-- Accent amber `#e8b04a`, and the T mark from the dashboard.
+- Accent amber `#e8b04a`, and the worker mark from the dashboard: an amber hard hat with a ridge, over a face.
 
 ## Docs
 
