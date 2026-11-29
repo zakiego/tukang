@@ -46,8 +46,8 @@ func do(h http.Handler, method, path, body string, set func(*http.Request)) *htt
 func TestPasswordGuardsTheDashboardOnly(t *testing.T) {
 	h := Handler(&fakeSource{}, Options{Version: "1.2.3", Password: "pw"})
 
-	if rec := do(h, "GET", "/", "", nil); rec.Code != http.StatusUnauthorized {
-		t.Fatalf("/ without password: %d", rec.Code)
+	if rec := do(h, "GET", "/", "", nil); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/login?next=%2F" {
+		t.Fatalf("/ signed out: %d to %q, want a redirect to the login page", rec.Code, rec.Header().Get("Location"))
 	}
 	if rec := do(h, "GET", "/api/state", "", func(r *http.Request) { r.SetBasicAuth("", "nope") }); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("/api/state with a wrong password: %d", rec.Code)
