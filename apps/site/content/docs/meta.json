@@ -1,0 +1,4 @@
+{
+  "title": "Docs",
+  "pages": ["index", "how-it-works", "configuration", "workflows", "gate", "dashboard", "self-hosting", "troubleshooting", "changelog"]
+}

@@ -1,0 +1,37 @@
+---
+title: Changelog
+description: Every Tukang release, newest first.
+---
+
+Tukang uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`. `tukang version` and the dashboard's footer show it.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Runner
+
+- Added: `tukang serve` polls GitHub every 30 s and starts one just-in-time runner container per job queued for its label, removed when the job ends.
+- Added: At most one runner per repo and `TUKANG_MAX_JOBS` across repos, with optional memory and CPU caps per job container.
+- Added: Runner containers start from the same image as serve, and a serve restart picks up the jobs still running.
+
+### Gate
+
+- Added: `TUKANG_GATE` runs a command when a job is assigned. The job starts when it prints `go` and holds what the command holds until it ends.
+
+### Dashboard
+
+- Added: A read-only dashboard with each repo's runner state, the last 100 jobs, memory per job and an activity log, plus its JSON at `/api/state`.
+- Added: `TUKANG_PASSWORD` puts the dashboard behind a password. `/health` stays open for healthchecks.
+
+### Self-hosting
+
+- Added: One image and a `compose.yaml` that runs it with the Docker socket, a token secret and a data volume.
+- Added: `tukang check` verifies the settings, the Docker socket and the token's access to each repo without changing anything.
+
+### Site
+
+- Added: The landing page and these docs.
