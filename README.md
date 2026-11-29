@@ -15,7 +15,7 @@ Everything ships as one Docker image: the poller, the dashboard and the runner i
 - One container per job, at most one per repo at a time, and `TUKANG_MAX_JOBS` (default 2) in total. Memory and CPU limits per job.
 - Just-in-time runners: each one is registered for one job and deletes itself after. A runner whose job was cancelled is removed and unregistered after `TUKANG_IDLE_TIMEOUT` (10 minutes).
 - A gate: an optional shell command that decides when an assigned job may start, and holds whatever it holds (a lock, a memory budget, a slot on another machine) until the job ends.
-- A read-only dashboard with what's running, how long it has waited, memory per job, the last 100 jobs and their results, and Tukang's own log. Optional password.
+- A read-only dashboard with what's running, how long it has waited, memory per job, the last 100 jobs and their results, and Tukang's own log. Optional password with a sign-in page.
 - `tukang check` verifies the token, every repo and the Docker socket without changing anything.
 - No database. The history lives in one JSON file in the data volume, and a restart picks up job containers that are still running.
 - The runner image is GitHub's own `actions-runner`, plus build tools, Node and an ssh client.
