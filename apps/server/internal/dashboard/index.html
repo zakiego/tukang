@@ -28,6 +28,11 @@ header .wrap { display: flex; align-items: center; gap: 12px; height: 56px; padd
 .meta { margin-left: auto; display: flex; gap: 16px; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; }
 .meta b { color: var(--text); font-weight: 510; font-variant-numeric: tabular-nums; }
 .meta .hide-sm { display: none; }
+.signout { display: none; margin: 0; }
+[data-auth] .signout { display: block; }
+.signout button { font: inherit; font-size: 13px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; height: 32px; padding: 0 12px; cursor: pointer; transition: color 120ms ease, border-color 120ms ease; }
+.signout button:hover { color: var(--text); border-color: var(--faint); }
+.signout button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (min-width: 720px) { .meta .hide-sm { display: inline; } }
 h2 { font-size: 13px; font-weight: 510; color: var(--muted); margin: 32px 0 12px; display: flex; align-items: center; gap: 8px; }
 h2 .count { color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -77,6 +82,7 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12px; }
       Tukang
     </div>
     <div class="meta" id="meta"></div>
+    <form class="signout" method="post" action="/logout"><button type="submit">Sign out</button></form>
   </div>
 </header>
 <main class="wrap">
@@ -201,6 +207,10 @@ function renderMeta(s, now) {
 async function refresh() {
   try {
     const res = await fetch("api/state", { cache: "no-store" });
+    if (res.status === 401) {
+      location.href = "/login?next=" + encodeURIComponent(location.pathname);
+      return;
+    }
     if (!res.ok) throw new Error(res.status + " " + res.statusText);
     const s = await res.json();
     const now = new Date(s.now).getTime();

@@ -10,7 +10,7 @@ internal/docker       the Docker Engine API over the Unix socket
 internal/supervisor   serve's loop: poll, start, follow, gate, recover, state.json
 internal/gate         runs the gate command and holds it for the job
 internal/hook         the job container's side: `tukang job` and `tukang hook`
-internal/dashboard    the HTTP handlers and the embedded dashboard page
+internal/dashboard    the HTTP handlers, the sign-in page and its signed-cookie sessions, the embedded dashboard
 ```
 
 ## One job, end to end

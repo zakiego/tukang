@@ -9,7 +9,7 @@ Engineers with a spare machine (a home server, a Mac mini with OrbStack, a VPS) 
 ## Surfaces
 
 - One Docker image. `tukang serve` runs from it with the Docker socket, and every job container runs from the same image with `tukang job`.
-- Dashboard: `GET /` and its JSON at `GET /api/state`, optionally behind `TUKANG_PASSWORD`. `GET /health` for healthchecks.
+- Dashboard: `GET /` and its JSON at `GET /api/state`, optionally behind `TUKANG_PASSWORD` with a sign-in page at `/login` (a signed cookie, no session store). `GET /health` for healthchecks.
 - CLI: `tukang check` verifies the token, the repos and the Docker socket without changing anything.
 - The hook protocol: `POST /internal/started` and `GET /internal/go`, called only by job containers with their own token.
 - Public site (`apps/site`): the landing page at `/` and the docs under `/docs`. See `docs/site-contract.md`.

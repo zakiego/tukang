@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Sign in · Tukang</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308090a'/%3E%3Cpath d='M9.99 17.2H22.01A6.4 6.4 0 1 1 9.99 17.2ZM9 13.4A7 7 0 0 1 13.7 6.79V13.4ZM14.9 13.4V6.49A7 7 0 0 1 17.1 6.49V13.4ZM18.3 13.4V6.79A7 7 0 0 1 23 13.4ZM7 12.6H25A1.4 1.4 0 0 1 25 15.4H7A1.4 1.4 0 0 1 7 12.6Z' fill='%23e8b04a'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #08090a; --panel: #0f1011; --raised: #161718; --line: #23252a; --line-soft: #1b1c1f;
+  --text: #f7f8f8; --muted: #959aa3; --faint: #7d828b; --accent: #e8b04a; --bad: #eb5757;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+body { font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv01", "ss03"; -webkit-font-smoothing: antialiased; display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 16px; }
+main { width: 100%; max-width: 360px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 590; letter-spacing: -0.01em; margin-bottom: 28px; }
+h1 { font-size: 22px; font-weight: 590; letter-spacing: -0.015em; margin: 0 0 6px; }
+p.lead { color: var(--muted); margin: 0 0 24px; }
+form { display: grid; gap: 16px; }
+label.field { display: grid; gap: 8px; font-size: 13px; font-weight: 510; color: var(--muted); }
+input[type=password] {
+  font: inherit; font-size: 16px; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; height: 44px; padding: 0 14px; width: 100%;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+input[type=password]:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+input[type=password][aria-invalid=true] { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); }
+.remember { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; cursor: pointer; user-select: none; -webkit-user-select: none; min-height: 44px; }
+.remember input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+button {
+  font: inherit; font-weight: 590; height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--text); color: var(--bg); transition: transform 120ms ease, opacity 120ms ease;
+}
+button:hover { opacity: 0.92; }
+button:active { transform: scale(0.98); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.error { color: #f0a0a0; font-size: 14px; margin: -4px 0 0; }
+@media (prefers-reduced-motion: reduce) { button, input { transition: none; } button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#161718"/><path d="M9.99 17.2H22.01A6.4 6.4 0 1 1 9.99 17.2ZM9 13.4A7 7 0 0 1 13.7 6.79V13.4ZM14.9 13.4V6.49A7 7 0 0 1 17.1 6.49V13.4ZM18.3 13.4V6.79A7 7 0 0 1 23 13.4ZM7 12.6H25A1.4 1.4 0 0 1 25 15.4H7A1.4 1.4 0 0 1 7 12.6Z" fill="#e8b04a"/></svg>
+    Tukang
+  </div>
+  <h1>Sign in</h1>
+  <p class="lead">Enter the dashboard password.</p>
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{.Next}}">
+    <input type="hidden" name="username" value="tukang" autocomplete="username">
+    <label class="field">Password
+      <input type="password" name="password" autocomplete="current-password" required autofocus{{if .Error}} aria-invalid="true" aria-describedby="login-error"{{end}}>
+    </label>
+    {{if .Error}}<p class="error" id="login-error" role="alert">{{.Error}}</p>{{end}}
+    <label class="remember"><input type="checkbox" name="remember" value="1" checked> Keep me signed in for 30 days</label>
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

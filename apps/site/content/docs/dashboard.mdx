@@ -20,8 +20,10 @@ The dashboard at `/` is a page over that JSON, refreshed every 3 s. It's read-on
 
 | Path | Password | What it is |
 | --- | --- | --- |
-| `GET /` | yes, when set | The dashboard |
-| `GET /api/state` | yes, when set | Everything the dashboard shows, as JSON |
+| `GET /` | yes, when set | The dashboard. Signed out, it sends you to `/login` |
+| `GET /api/state` | yes, when set | Everything the dashboard shows, as JSON. Signed out, it answers `401` |
+| `GET /login`, `POST /login` | no | The sign-in page |
+| `POST /logout` | no | Signs you out |
 | `GET /health` | no | `ok`, for healthchecks |
 | `POST /internal/started`, `GET /internal/go` | no | The job hook. Each call needs that job's own token. |
 
@@ -33,6 +35,14 @@ The dashboard shows repo names, branches and job names. `compose.yaml` publishes
 TUKANG_PASSWORD='a long random string' docker compose up -d
 ```
 
-The browser then asks for it. Any username works. Use `TUKANG_PASSWORD_FILE` to read it from a Docker secret instead.
+The dashboard then sends you to a sign-in page. "Keep me signed in" keeps you in for 30 days, otherwise until the browser closes or 12 hours pass. The session is a signed cookie, so Tukang stores nothing, and changing the password signs everyone out. After 20 wrong passwords in 10 minutes, sign-in pauses until the oldest one is 10 minutes old.
+
+Scripts can skip the page and send the password with basic auth, under any username:
+
+```bash
+curl -u ":$TUKANG_PASSWORD" http://127.0.0.1:8080/api/state
+```
+
+Use `TUKANG_PASSWORD_FILE` to read the password from a Docker secret instead. Behind a proxy or tunnel that serves HTTPS, have it set `X-Forwarded-Proto: https` so the cookie gets the `Secure` flag (Cloudflare Tunnel does).
 
 Job containers reach serve on its Docker network address, not through your proxy, so a login in front of the dashboard doesn't get in their way.
