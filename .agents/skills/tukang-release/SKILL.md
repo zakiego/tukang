@@ -85,4 +85,4 @@ Being asked to run this covers pushing `release/v*` branches, opening and closin
 
 - Never put a release heading above `## Unreleased`, and never edit an old release's notes except to fix a typo.
 - Heading shape is exact: `## 0.2.0 (2026-11-20)`. The check rejects `## v0.2.0`, `## 0.2.0 - 2026-11-20` and friends.
-- Merging to main doesn't deploy. `deploy/deploy.sh` does, and stamps the version from the newest tag.
+- Merging to main doesn't publish anything. The `vX.Y.Z` tag starts `.github/workflows/image.yml`, which publishes `ghcr.io/zakiego/tukang` as `X.Y.Z`, `X.Y` and `latest`, with the version stamped into the binary.
