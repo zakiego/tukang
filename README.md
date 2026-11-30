@@ -4,6 +4,9 @@ Run GitHub Actions jobs on your own Docker host, one throwaway container per job
 
 [Website](https://tukang.zakiego.com) · [Docs](https://tukang.zakiego.com/docs) · [Changelog](https://tukang.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> Tukang is experimental and still early. Things may change between releases, so try it first on repos without secrets you care about.
+
 ![Tukang: run GitHub Actions jobs on your own Docker host](https://tukang.zakiego.com/opengraph-image)
 
 Tukang watches your repos for jobs queued for its label. For each one it registers a just-in-time runner with GitHub, starts it in a fresh container, and removes the container when the job ends. Nothing runs while CI is idle, and every job starts from a clean workspace.
