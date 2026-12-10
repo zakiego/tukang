@@ -12,7 +12,9 @@ Tukang uses [semantic versioning](https://semver.org). Each release is a git tag
 
 ## Unreleased
 
-Nothing yet.
+### Polling
+
+- A queued run that GitHub's `status=queued` filter leaves out now gets a runner on the next sweep, within about 5 minutes, instead of waiting until someone cancels and reruns it.
 
 ## 0.2.0 (2026-11-30)
 
