@@ -15,7 +15,7 @@ internal/dashboard    the HTTP handlers, the sign-in page and its signed-cookie 
 
 ## One job, end to end
 
-1. `supervisor.pollRepo` lists queued runs (plus in-progress and pending runs on every `TUKANG_SWEEP_EVERY`th poll) and counts jobs queued for `TUKANG_LABEL`.
+1. `supervisor.pollRepo` lists queued runs (plus in-progress, pending and the newest unfiltered runs that haven't completed on every `TUKANG_SWEEP_EVERY`th poll) and counts jobs queued for `TUKANG_LABEL`.
 2. `supervisor.start` registers a just-in-time runner (`POST .../actions/runners/generate-jitconfig`) and creates `tukang-job-<short>` from serve's own image id, with the JIT config, serve's URL and a random hook token in its environment.
 3. In the container, `tukang job` moves serve's URL and the token into `/home/runner/.tukang-hook`, drops them from the environment and execs the runner.
 4. GitHub assigns the job. The runner runs its job-started hook, `tukang hook`, which posts the `GITHUB_*` run details to `POST /internal/started` and long-polls `GET /internal/go`.

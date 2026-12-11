@@ -281,13 +281,17 @@ func (s *Supervisor) pollAll(ctx context.Context, sweep bool) {
 // in_progress, which the queued filter alone would miss; the sweep catches
 // runs whose first job went elsewhere before Tukang saw them queued, and
 // runs that waited on a concurrency group (they keep the status pending).
+// The sweep also reads the newest runs with no status filter: GitHub's
+// status=queued filter can leave out a run whose own status is queued (seen
+// on a rerun and on a run queued behind another), and such a run would
+// otherwise wait forever.
 func (s *Supervisor) pollRepo(ctx context.Context, repo config.Repo, sweep bool) {
 	if s.busy(repo.Short) {
 		return
 	}
 	statuses := []string{"queued"}
 	if sweep {
-		statuses = append(statuses, "in_progress", "pending")
+		statuses = append(statuses, "in_progress", "pending", "")
 	}
 	found := map[int64]bool{}
 	for i, status := range statuses {

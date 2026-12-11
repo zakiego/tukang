@@ -23,8 +23,11 @@ import (
 
 // fakeGitHub has one run (100) with one job for the tukang label.
 type fakeGitHub struct {
-	mu         sync.Mutex
-	jobStatus  string // queued, in_progress, completed
+	mu        sync.Mutex
+	jobStatus string // queued, in_progress, completed
+	// hidden leaves run 100 out of the status=queued filter while the run
+	// itself still says queued, as GitHub sometimes does
+	hidden     bool
 	runnerName string
 	deleted    []string
 }
@@ -34,8 +37,13 @@ func (f *fakeGitHub) handler(t *testing.T) http.Handler {
 	mux.HandleFunc("GET /repos/acme/web/actions/runs", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
-		if r.URL.Query().Get("status") == "queued" && f.jobStatus == "queued" {
-			_, _ = w.Write([]byte(`{"workflow_runs":[{"id":100}]}`))
+		status := r.URL.Query().Get("status")
+		if status == "queued" && f.jobStatus == "queued" && !f.hidden {
+			_, _ = w.Write([]byte(`{"workflow_runs":[{"id":100,"status":"queued"}]}`))
+			return
+		}
+		if status == "" {
+			_ = json.NewEncoder(w).Encode(map[string]any{"workflow_runs": []any{map[string]any{"id": 100, "status": f.jobStatus}, map[string]any{"id": 99, "status": "completed"}}})
 			return
 		}
 		_, _ = w.Write([]byte(`{"workflow_runs":[]}`))
@@ -185,7 +193,11 @@ func unixServer(t *testing.T, h http.Handler) string {
 
 func setup(t *testing.T, gateCmd string, tweak ...func(*config.Config)) (*Supervisor, *fakeGitHub, *fakeDocker, context.CancelFunc, chan error) {
 	t.Helper()
-	gh := &fakeGitHub{jobStatus: "queued"}
+	return setupWith(t, &fakeGitHub{jobStatus: "queued"}, gateCmd, tweak...)
+}
+
+func setupWith(t *testing.T, gh *fakeGitHub, gateCmd string, tweak ...func(*config.Config)) (*Supervisor, *fakeGitHub, *fakeDocker, context.CancelFunc, chan error) {
+	t.Helper()
 	ghSrv := httptest.NewServer(gh.handler(t))
 	t.Cleanup(ghSrv.Close)
 	dk := &fakeDocker{}
@@ -287,6 +299,21 @@ func TestJobRunsThroughTheGate(t *testing.T) {
 	if err != nil || !strings.Contains(string(data), `"conclusion": "success"`) {
 		t.Fatalf("state.json = %s, %v", data, err)
 	}
+}
+
+// GitHub's status=queued filter sometimes leaves out a run that is queued.
+// The sweep's unfiltered read still finds it, so the job gets a runner.
+func TestSweepFindsAQueuedRunTheFilterMisses(t *testing.T) {
+	sup, gh, dk, cancel, done := setupWith(t, &fakeGitHub{jobStatus: "queued", hidden: true}, `echo go; cat >/dev/null`)
+	defer stop(t, cancel, done)
+	eventually(t, "a runner for the hidden run", func() bool { return dk.token() != "" })
+
+	// let the job finish, so serve can stop cleanly
+	gh.mu.Lock()
+	gh.jobStatus = "completed"
+	gh.mu.Unlock()
+	dk.exit()
+	eventually(t, "the slot to clear", func() bool { return !sup.busy("web") })
 }
 
 func TestGateRefusalReachesTheHook(t *testing.T) {

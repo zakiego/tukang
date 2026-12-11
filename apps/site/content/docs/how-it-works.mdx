@@ -31,7 +31,7 @@ A repo has at most one runner at a time. Across all repos, at most `TUKANG_MAX_J
 
 Each poll, Tukang asks GitHub, per repo, for the newest runs with the status `queued`. It keeps every run it has seen as a candidate until the run completes, and checks each candidate's jobs for one that's queued and carries your label.
 
-Every 10th poll (`TUKANG_SWEEP_EVERY`) it also asks for runs that are `in_progress` or `pending`. That catches a run whose first job went to a GitHub-hosted runner before Tukang saw it, a later job that waited on `needs:`, and a run that waited on a concurrency group.
+Every 10th poll (`TUKANG_SWEEP_EVERY`) it also asks for runs that are `in_progress` or `pending`, and reads the newest runs with no status filter. That catches a run whose first job went to a GitHub-hosted runner before Tukang saw it, a later job that waited on `needs:`, a run that waited on a concurrency group, and a queued run that GitHub's `status=queued` filter leaves out, which happens now and then on reruns and runs queued behind another.
 
 Each poll costs one API call per repo, plus one per candidate run. With the shell script Tukang grew out of, 8 repos polled every 30 s used about 960 calls an hour of the token's 5,000 (measured on a Mac mini M4 with OrbStack). The dashboard shows the calls left.
 

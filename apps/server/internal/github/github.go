@@ -134,19 +134,27 @@ func (c *Client) recordRate(h http.Header) {
 }
 
 // RunIDs lists the ids of the newest runs in a status: queued, in_progress
-// or pending.
+// or pending. An empty status lists the newest runs whatever their status
+// and keeps the ones that haven't completed.
 func (c *Client) RunIDs(ctx context.Context, repo, status string) ([]int64, error) {
 	var out struct {
 		Runs []struct {
-			ID int64 `json:"id"`
+			ID     int64  `json:"id"`
+			Status string `json:"status"`
 		} `json:"workflow_runs"`
 	}
-	q := url.Values{"status": {status}, "per_page": {"20"}, "exclude_pull_requests": {"true"}}
+	q := url.Values{"per_page": {"20"}, "exclude_pull_requests": {"true"}}
+	if status != "" {
+		q.Set("status", status)
+	}
 	if err := c.do(ctx, http.MethodGet, "/repos/"+repo+"/actions/runs?"+q.Encode(), nil, &out); err != nil {
 		return nil, err
 	}
 	ids := make([]int64, 0, len(out.Runs))
 	for _, r := range out.Runs {
+		if status == "" && r.Status == "completed" {
+			continue
+		}
 		ids = append(ids, r.ID)
 	}
 	return ids, nil
