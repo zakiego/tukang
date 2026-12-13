@@ -5,7 +5,9 @@ import { docsRoute } from "./site"
 
 const docs = defineDocs({
   dir: "content/docs",
-  docs: { schema: pageSchema, postprocess: { includeProcessedMarkdown: true } },
+  // fumadocs-mdx 16 loads pages lazily by default. The site is a static
+  // export, so load every page up front and keep page.data.body and toc.
+  docs: { async: false, schema: pageSchema, postprocess: { includeProcessedMarkdown: true } },
   meta: { schema: metaSchema },
 })
 
