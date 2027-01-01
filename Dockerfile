@@ -9,7 +9,7 @@
 # the old one; the runners never update themselves.
 ARG RUNNER_VERSION=2.338.2
 
-FROM golang:1.27.4-bookworm AS build
+FROM golang:1.27.5-bookworm AS build
 WORKDIR /src
 COPY apps/server/go.mod ./
 RUN go mod download
